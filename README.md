@@ -48,11 +48,20 @@ If Claude Desktop cannot find `uvx`, use its full path (`which uvx` shows it).
 
 Then try: "I applied to Bluefinch Payments for Technical Program Manager today. Add it."
 
+Tested with Claude Code; Claude Desktop config not yet tested.
+
 ## Your data
 
 Applications are saved in `.jobs-tracker.json` in your home folder. Set the `JOBS_TRACKER_FILE` environment variable to use another file. The server makes no network calls, but the assistant you connect does see what the tools return.
 
 If the file is damaged, the server reports it and leaves it alone. Use one assistant at a time: two writing at the same moment could lose an update.
+
+## Design decisions
+
+- **A JSON file, not a database.** One person's applications fit in a small file that you can open, read and back up. The cost is that only one assistant should write at a time.
+- **Status history is kept.** Each change is added with its date, not written over the last one. The weekly summary depends on this.
+- **Duplicates are refused.** Assistants sometimes repeat a request. The same company and role is not added twice; the assistant gets the existing entry's number to update.
+- **A damaged file is never overwritten.** The server stops and says so, so you can repair it. Each save is written to a new file first and then swapped in, so a crash cannot leave half a file.
 
 ## Tests
 
